@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+# Kept on this computer only: owner questions, research and the raw export of the live shop
+docs/
+src/data/live/
+src/data/make-fixes.json
