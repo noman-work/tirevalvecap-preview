@@ -24,10 +24,10 @@ with sync_playwright() as p:
     g.click('[data-shopmake]'); T('make page','/brand/tesla/' in g.url and t('h1')=='Tesla')
     # header
     go('about-us/')
-    if W<=1020: g.click('.burger'); T('menu',g.locator('#menu').is_visible()); T('menu fits',g.evaluate("(()=>{const m=document.querySelector('#menu').getBoundingClientRect();return m.left>=0&&m.right<=innerWidth&&m.bottom<=innerHeight+1})()")); g.click('#menu [data-plate]'); T('make from menu',g.locator('#makes').is_visible() and not g.locator('#menu').is_visible()); g.click('#makes [data-close]'); g.click('.burger'); g.locator('#menu a').first.click(); T('menu link','tire-valve-caps' in g.url)
+    if W<=1020: g.click('.burger'); T('menu',g.locator('#menu').is_visible()); g.wait_for_timeout(600); T('menu fits',g.evaluate("(()=>{const m=document.querySelector('#menu').getBoundingClientRect();return m.left>=0&&m.right<=innerWidth&&m.bottom<=innerHeight+1})()")); g.click('#menu [data-plate]'); g.wait_for_timeout(700); T('make from menu',g.locator('#makes').is_visible() and not g.locator('#menu').is_visible()); g.click('#makes [data-close]'); g.wait_for_timeout(400); g.click('.burger'); g.wait_for_timeout(500); g.keyboard.press('Escape'); g.wait_for_timeout(450); T('escape closes menu',not g.locator('#menu').is_visible()); g.click('.burger'); g.locator('#menu a').first.click(); T('menu link','tire-valve-caps' in g.url)
     else: g.click('.drop summary'); T('parts menu',g.locator('.parts').is_visible()); g.locator('.parts a').nth(3).click(); T('parts link','keychains' in g.url)
     T('make kept','Tesla only' in t('[data-mine]')); g.click('[data-mine] [data-clearmake]'); T('make cleared','Which car' in t('[data-mine]'))
-    g.click('[data-mine] [data-plate]'); g.fill('#mk-q','jag'); T('make search',n('.makes-list button')==1); g.click('.makes-list button'); T('make set','Jaguar' in t('[data-mine]')); g.click('[data-mine] [data-plate]'); g.click('#makes [data-close]'); T('dialog closes',not g.locator('#makes').is_visible())
+    g.click('[data-mine] [data-plate]'); g.fill('#mk-q','jag'); T('make search',n('.makes-list button')==1); g.click('.makes-list button'); T('make set','Jaguar' in t('[data-mine]')); g.click('[data-mine] [data-plate]'); g.click('#makes [data-close]'); g.wait_for_timeout(400); T('dialog closes',not g.locator('#makes').is_visible())
     # search
     sq='#q' if W>700 else '#q2'; W<=700 and g.click('.top .find'); g.fill(sq,'porsche keychain'); T('suggest',g.locator('.hints a:visible').count()>=5); g.press(sq,'Enter'); T('results','porsche keychain' in t('h1')); 
     go('shop/'); g.evaluate("localStorage.clear()"); go('shop/index.html?s=zzzz'); T('no result text',n('main .empty')==1); g.click('main .empty [data-reset]'); T('reset search',num('[data-total]')==900)
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     go('product/porsche-car-seat-headrest-hooks-hanger/'); a=g.locator('.stage img').get_attribute('src'); g.locator('input[value="Double Hook"]').check(force=True); g.locator('input[value="Grey"]').check(force=True); g.locator('input[value="2 pcs"]').check(force=True)
     T('option price',t('[data-price]')=='$47.99'); T('option photo',g.locator('.stage img').get_attribute('src')!=a); T('color name',t('[data-colorname]')=='Grey')
     for i in range(n('.thumbs button')): g.locator('.thumbs button').nth(i).click(); g.wait_for_timeout(60); T(f'thumb {i}',g.locator('.thumbs button').nth(i).get_attribute('aria-pressed')=='true' and g.evaluate("document.querySelector('.stage img').naturalWidth>0"))
-    g.click('[data-q="1"]'); g.click('.addrow .btn'); T('count',t('[data-cartcount]')=='2'); T('side cart',g.locator('#drawer').is_visible()); g.click('#drawer [data-close]'); g.click('.buy [data-wish]'); T('wish text','Saved' in t('.buy [data-wish]'))
+    g.click('[data-q="1"]'); g.click('.addrow .btn'); T('count',t('[data-cartcount]')=='2'); T('side cart',g.locator('#drawer').is_visible()); (g.click('#drawer [data-close]'),g.wait_for_timeout(450)); g.click('.buy [data-wish]'); T('wish text','Saved' in t('.buy [data-wish]'))
     go('product/porsche-carbon-fiber-with-red-leather-keychain/'); T('color sibling',n('a.pick')>=1); g.locator('a.pick').first.click(); T('sibling opens','black' in g.url)
     go('product/porsche-chrome-tire-valve-caps-extra-spare-cap-total-5-caps/'); T('pair price',t('[data-tnow]')=='$53.98'); T('other finishes',n('.alt li')==4)
     if W<=1020: g.evaluate("document.querySelector('.buy .facts').scrollIntoView()"); g.wait_for_timeout(1200); T('buy bar',g.locator('.buybar').is_visible())
@@ -67,10 +67,10 @@ with sync_playwright() as p:
     go('checkout/'); T('empty checkout',n('main .empty')==1)
     # wishlist, forms, tiles
     go('wishlist/'); T('wish item',n('.tile')==1); g.click('.tile .heart'); T('wish empty',n('main .empty')==1)
-    go('brand/kia/'); g.locator('[data-add]').first.click(); T('quick add',t('[data-cartcount]')=='1'); g.click('#drawer >> text=View cart'); T('view cart','/cart/' in g.url); go('about-us/'); g.click('[data-cartlink]'); T('cart icon opens side cart',g.locator('#drawer').is_visible()); g.click('#drawer [data-close]')
+    go('brand/kia/'); g.locator('[data-add]').first.click(); T('quick add',t('[data-cartcount]')=='1'); g.click('#drawer >> text=View cart'); T('view cart','/cart/' in g.url); go('about-us/'); g.click('[data-cartlink]'); T('cart icon opens side cart',g.locator('#drawer').is_visible()); (g.click('#drawer [data-close]'),g.wait_for_timeout(450))
     go('contact-us/'); g.click('.form .btn'); T('contact errors',g.locator('.err:visible').count()==3); g.fill('#name','A'); g.fill('#email','a@b.co'); g.fill('#message','Hi'); g.click('.form .btn'); T('contact ok',n('.ok')==1)
     go('my-account/'); g.click('#t-up'); g.click('[data-form=register] .btn'); T('register check',g.locator('.err:visible').count()==1); g.fill('#remail','a@b.co'); g.click('[data-form=register] .btn'); T('signed in',g.locator('.acc').is_visible() and t('[data-email]')=='a@b.co')
-    T('last order',n('.order')==1); g.click('[data-again]'); T('order again',g.locator('#drawer').is_visible()); g.click('#drawer [data-close]')
+    T('last order',n('.order')==1); g.click('[data-again]'); T('order again',g.locator('#drawer').is_visible()); (g.click('#drawer [data-close]'),g.wait_for_timeout(450))
     for k,h in(('orders','Orders'),('address','Address'),('saved','Saved items'),('details','Account details')): g.click(f'[data-tab={k}]'); g.wait_for_timeout(200); T('account '+k,t('[data-panel] h1')==h and n(f'[data-tab={k}][aria-current]')==1)
     g.click('[data-tab=address]'); g.wait_for_timeout(200); T('address kept',g.input_value('#a-city')=='Austin'); g.fill('#a-city','Dallas'); g.click('[data-addr] .btn'); g.reload(); T('address saved',g.input_value('#a-city')=='Dallas')
     g.click('[data-signout]'); T('signed out',g.locator('.signin').is_visible())

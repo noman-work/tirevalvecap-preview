@@ -51,7 +51,7 @@ function page(url, o) {
 <title>${esc(o.title)}${url ? ' | TireValveCap.com' : ''}</title>
 <meta name="description" content="${esc(o.desc || o.title)}"><meta name="robots" content="noindex">
 <link rel="canonical" href="https://tirevalvecap.com/${o.canon ?? url}"><meta name="theme-color" content="#eeb644">
-<link rel="icon" href="${r}assets/img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${r}assets/css/site.css?v=2"></head>
+<link rel="icon" href="${r}assets/img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${r}assets/css/site.css?v=3"></head>
 <body data-root="${r}" data-page="${o.page || 'text'}"${o.data || ''}>
 <a class="skip" href="#main">Skip to content</a>
 <a class="offer" href="${u('bundle-deals')}"><b>Free shipping on all orders.</b> <span>Save 10% on a set of 2, or 15% with a plate frame.</span></a>
@@ -84,7 +84,7 @@ ${nav.map(([p, n]) => `<a href="${u(p)}"${cur(p)}>${n}</a>`).join('')}</nav>
 <dialog class="drawer" id="drawer" aria-label="Your cart"><div class="dlg-top"><h2 tabindex="-1" autofocus>Your cart</h2><button class="icon" type="button" data-close aria-label="Close cart">${I.x}</button></div><div data-drawer></div></dialog>
 <dialog id="makes" aria-labelledby="mk-h"><div class="dlg"><div class="dlg-top"><h2 id="mk-h" tabindex="-1" autofocus>Pick your make</h2><button class="icon" type="button" data-close aria-label="Close">${I.x}</button></div><div class="field"><label for="mk-q">Find a make</label><input id="mk-q" type="search" autocomplete="off"></div><button class="btn line small" type="button" data-clearmake>Show all makes</button><div class="makes-list"></div></div></dialog>
 <div class="toast" role="status" hidden></div>
-<script src="${r}assets/js/data.js?v=2"></script><script src="${r}assets/js/shared.js?v=2"></script><script src="${r}assets/js/app.js?v=2"></script>
+<script src="${r}assets/js/data.js?v=3"></script><script src="${r}assets/js/shared.js?v=3"></script><script src="${r}assets/js/app.js?v=3"></script>
 </body></html>`;
   const f = path.join(OUT, url, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); count++;
 }
