@@ -68,3 +68,17 @@ exports.FAQ = [
   ['Can I return something?', 'Yes, there is a 30-day policy. Read the <a href="{r}refund-returns/index.html">refund and returns policy</a> before you send anything back.'],
   ['Can I call you?', 'We give support by email. We usually reply within 24 hours.']
 ];
+
+// Only used to group the list of makes.
+const MOTO = 'aprilia benelli buell ducati harley-davidson indian kawasaki ktm triumph vespa yamaha'.split(' ');
+const WHEEL = 'abt ac-schnitzer advan anrky avid1 bbs bc-forged brabus breyton carlsson ccw continental dick-cepek enkei f1r forgestar forgiato goodyear hamann hankook hre konig lexani mayhem momo moto-metal mrr-design mugen novitec oz-racing pro-comp rays rbp rennen rohana rotiform ssr techart tis toyo trd ultra-motorsports vision volk-racing vorsteiner vossen voxx work'.split(' ');
+exports.KINDS = [['Cars', m => !MOTO.includes(m) && !WHEEL.includes(m)], ['Motorcycles', m => MOTO.includes(m)], ['Wheels, tires and tuning', m => WHEEL.includes(m)]];
+exports.OTHER = { 'tire-valve-caps': 'finish', keychains: 'material', 'led-ashtray': 'size' };
+exports.FIT = {
+  'tire-valve-caps': ['Unscrew the old cap from the tire valve.', 'Screw the new cap on by hand.', 'Do the same on all 4 tires.'],
+  'license-plate-frames': ['Take out the bolts of your plate.', 'Put the frame over the plate and line up the holes.', 'Put the bolts back in.'],
+  'license-plate-bolts': ['Take out the old plate bolts.', 'Put the new bolts through the plate.', 'Tighten them.'],
+  'car-air-freshener': ['Open the clip and put in a refill.', 'Close it.', 'Push the clip onto an air vent.'],
+  'headrest-hooks': ['Put the strap around a headrest post.', 'Let the hook hang behind the seat.', 'Hang your bag on it.'],
+  'sunglasses-clip-holder': ['Slide the clip onto the sun visor.', 'Open it with one hand.', 'Put your glasses in.']
+};

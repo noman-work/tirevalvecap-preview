@@ -12,7 +12,8 @@ for p,t in txt.items():
         path,_,frag=a.partition('#'); path=path.split('?')[0]; f=os.path.normpath(os.path.join(os.path.dirname(p),urllib.parse.unquote(path))) if path else p
         if f not in ex: ex[f]=os.path.isfile(f)
         if not ex[f]: bad.add((os.path.relpath(p,R),a))
-        elif frag and frag not in ids.get(f,()): bad.add((os.path.relpath(p,R),a,'no anchor'))
+        elif frag and frag not in ids.get(f,()) and f'data-tab="{frag}"' not in t: # account tabs are drawn by app.js, tested in actions.py
+            bad.add((os.path.relpath(p,R),a,'no anchor'))
     for i in re.findall(r'<img[^>]*>',t):
         if 'alt=' not in i: bad.add((p,'no alt',i[:80]))
 S=os.path.join(os.path.dirname(R),'src/data/live'); import json
