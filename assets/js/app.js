@@ -44,7 +44,7 @@
     d.innerHTML = !cart.length ? emptyCart : `<div class="dr-lines">${cart.map(lineHtml).join('')}${tip()}</div><div class="dr-foot">${sumList()}<a class="btn" href="${url('checkout')}">Go to checkout</a><a class="link" href="${url('cart')}">View cart</a></div>`;
     if (c) c.innerHTML = !cart.length ? emptyCart : `<div class="cart"><div>${cart.map(lineHtml).join('')}${tip()}</div><aside class="summary"><h2>Summary</h2>${sumList()}<a class="btn" href="${url('checkout')}">Go to checkout</a>${trust}</aside></div>`;
   };
-  const openDrawer = () => { drawCarts(); const d = $('#drawer'); if (!d.open) d.showModal(); };
+  const openDrawer = () => { drawCarts(); openDlg($('#drawer')); };
   const cartEvents = box => { if (!box) return;
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
       if (s.rm) { const i = +s.rm, l = cart.splice(i, 1)[0]; saveCart(); drawCarts(); toast('Removed from your cart', { label: 'Undo', run() { cart.splice(i, 0, l); saveCart(); drawCarts(); } }); }
@@ -65,14 +65,27 @@
   const drawMakes = q => { const w = (q || '').toLowerCase().trim(), btn = m => `<button type="button" data-make="${m}" aria-pressed="${m === make}">${esc(name(m))}<span>${countOf(m)}</span></button>`; $('.makes-list').innerHTML = D.kinds.map(([n, l]) => [n, l.filter(m => name(m).toLowerCase().includes(w))]).filter(x => x[1].length).map(([n, l]) => `<h3>${n}</h3><div>${l.map(btn).join('')}</div>`).join('') || '<p>No make with that name. Try the search instead.</p>'; $('#makes [data-clearmake]').hidden = !make; };
   $('#mk-q').addEventListener('input', e => drawMakes(e.target.value));
 
+  /* ---- panels: slide in, slide out, then close. Side panels can also be swiped away ---- */
+  const openDlg = dl => { if (dl.classList.contains('closing')) { dl.classList.remove('closing'); return; } if (!dl.open) dl.showModal(); };
+  const closeDlg = (dl, then) => { if (!dl.open || dl.classList.contains('closing')) return; dl.classList.add('closing'); Promise.allSettled(dl.getAnimations({ subtree: true }).map(a => a.finished)).then(() => { if (!dl.classList.contains('closing')) return; dl.close(); dl.classList.remove('closing'); if (then) then(); }); };
+  $$('dialog').forEach(dl => dl.addEventListener('cancel', e => { if (e.target !== dl) return; e.preventDefault(); closeDlg(dl); }));
+  [['#menu', -1], ['#drawer', 1]].forEach(([id, dir]) => {
+    const dl = $(id); let x0, y0, t0, dx = 0, on = null;
+    dl.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = e.timeStamp; dx = 0; on = e.touches.length === 1 && !e.target.closest('input') ? null : false; }, { passive: true });
+    dl.addEventListener('touchmove', e => { if (on === false) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0; if (on === null) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; on = Math.abs(mx) > Math.abs(my) && mx * dir > 0; if (!on) return; } dx = Math.max(0, mx * dir); dl.style.transform = `translateX(${dx * dir}px)`; }, { passive: true });
+    const end = e => { if (!on) return; on = false; const gone = e.type === 'touchend' && (dx > dl.offsetWidth * .35 || dx / (e.timeStamp - t0) > .5), from = `translateX(${dx * dir}px)`; dl.style.transform = '';
+      if (gone) { dl.style.setProperty('--from', from); closeDlg(dl, () => dl.style.removeProperty('--from')); } else dl.animate([{ transform: from }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.32,.72,0,1)' }); };
+    dl.addEventListener('touchend', end); dl.addEventListener('touchcancel', end);
+  });
+
   document.addEventListener('click', e => {
     const t = e.target.closest('button,a,dialog'); if (!t) return;
     const d = t.dataset;
-    if (d.open) { const from = t.closest('dialog'); if (from) from.close(); const dl = document.getElementById(d.open); if (d.open === 'makes') { $('#mk-q').value = ''; drawMakes(); } dl.showModal(); }
-    else if ('close' in d) t.closest('dialog').close();
-    else if (t.tagName === 'DIALOG' && e.target === t) t.close();
-    else if (d.make && t.closest('.makes-list')) { t.closest('dialog').close(); if (pageName === 'brand') { store.set('make', d.make); location.href = url('brand/' + d.make); } else setMake(d.make); }
-    else if ('clearmake' in d) { const dl = t.closest('dialog'); if (dl) dl.close(); setMake(null); }
+    if (d.open) { const from = t.closest('dialog'), dl = document.getElementById(d.open); if (d.open === 'makes') { $('#mk-q').value = ''; drawMakes(); } if (from) closeDlg(from, () => openDlg(dl)); else openDlg(dl); }
+    else if ('close' in d) closeDlg(t.closest('dialog'));
+    else if (t.tagName === 'DIALOG' && e.target === t) closeDlg(t);
+    else if (d.make && t.closest('.makes-list')) { closeDlg(t.closest('dialog')); if (pageName === 'brand') { store.set('make', d.make); location.href = url('brand/' + d.make); } else setMake(d.make); }
+    else if ('clearmake' in d) { const dl = t.closest('dialog'); if (dl) closeDlg(dl); setMake(null); }
     else if (d.add) { const p = byId[d.add]; addLine(p.vars ? { id: p.id, v: 0, q: 1 } : { id: p.id, q: 1 }); }
     else if (d.addset) addLine({ ...JSON.parse(d.addset), q: 1 });
     else if ('cartlink' in d && pageName !== 'cart' && pageName !== 'checkout' && !e.metaKey && !e.ctrlKey) { e.preventDefault(); openDrawer(); }
